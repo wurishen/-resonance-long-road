@@ -1,0 +1,87 @@
+name: Build unsigned iOS IPA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "export_presets.cfg"
+      - ".github/workflows/ios-unsigned.yml"
+      - "project.godot"
+      - "scenes/**"
+      - "scripts/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-unsigned
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.4.1
+        shell: bash
+        run: |
+          curl -L --fail --retry 3 \
+            "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_macos.universal.zip" \
+            -o /tmp/godot.zip
+          mkdir -p /tmp/godot
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          GODOT_BIN="$(find /tmp/godot -type f -name Godot -perm -111 | head -n 1)"
+          test -n "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+
+      - name: Install iOS export templates
+        shell: bash
+        run: |
+          curl -L --fail --retry 3 \
+            "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz" \
+            -o /tmp/templates.tpz
+          mkdir -p "$HOME/Library/Application Support/Godot/export_templates/4.4.1.stable"
+          unzip -q /tmp/templates.tpz -d /tmp/templates
+          cp /tmp/templates/templates/ios* "$HOME/Library/Application Support/Godot/export_templates/4.4.1.stable/"
+
+      - name: Validate and export Xcode project
+        shell: bash
+        run: |
+          set -o pipefail
+          "$GODOT_BIN" --headless --editor --path . --quit
+          mkdir -p build/ios
+          "$GODOT_BIN" --headless --path . --export-release "iOS" build/ios/Resonance
+          PROJECT="$(find build/ios -maxdepth 4 -name '*.xcodeproj' -print -quit)"
+          test -n "$PROJECT"
+          echo "IOS_PROJECT=$PROJECT" >> "$GITHUB_ENV"
+
+      - name: Build unsigned arm64 app
+        shell: bash
+        run: |
+          set -o pipefail
+          SCHEME="$(basename "$IOS_PROJECT" .xcodeproj)"
+          xcodebuild -project "$IOS_PROJECT" -scheme "$SCHEME" \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/derived \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+          APP="$(find build/derived/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -print -quit)"
+          test -n "$APP"
+          test -f "$APP/Info.plist"
+          mkdir -p build/ipa/Payload
+          ditto "$APP" "build/ipa/Payload/$(basename "$APP")"
+          (cd build/ipa && /usr/bin/zip -qry ../Resonance-unsigned.ipa Payload)
+          test -s build/Resonance-unsigned.ipa
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Resonance-unsigned-IPA
+          path: build/Resonance-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
