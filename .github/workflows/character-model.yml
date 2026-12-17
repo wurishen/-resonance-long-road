@@ -35,8 +35,8 @@ jobs:
         run: |
           mkdir -p build/character
           blender -b -t 2 --python art/characters/build_linyan.py
-          test -s build/character/linyan_v1.glb
-          test -s build/character/linyan_v1_preview.png
+          test -s build/character/linyan_v2.glb
+          test -s build/character/linyan_v2_preview.png
       - name: Publish model files into repository
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -46,13 +46,13 @@ jobs:
           cp build/character/linyan_v1_preview.png assets/characters/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/characters/linyan_v1.glb assets/characters/linyan_v1_preview.png
-          git commit -m "art: add Lin Yan 3D character v1" || exit 0
+          git add assets/characters/linyan_v2.glb assets/characters/linyan_v2_preview.png
+          git commit -m "art: add Lin Yan 3D character v2" || exit 0
           git push
       - name: Upload model preview and source files
         uses: actions/upload-artifact@v4
         with:
-          name: Lin-Yan-3D-Model-v1
+          name: Lin-Yan-3D-Model-v2
           path: |
             build/character/linyan_v1.glb
             build/character/linyan_v1_preview.png
