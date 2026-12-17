@@ -3,13 +3,6 @@ name: Build unsigned iOS IPA
 on:
   push:
     branches: [main]
-    paths:
-      - "export_presets.cfg"
-      - ".github/workflows/ios-unsigned.yml"
-      - "README.md"
-      - "project.godot"
-      - "scenes/**"
-      - "scripts/**"
   workflow_dispatch:
 
 permissions:
