@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "art/**"
+      - "docs/CHARACTER_DESIGN_LINYAN_V2.md"
       - ".github/workflows/character-model.yml"
   workflow_dispatch:
 permissions:
@@ -22,7 +23,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libegl1 libgl1 libgles2 libx11-6 libxxf86vm1 libxfixes3 libxi6 libxrender1 libxkbcommon0
-
       - name: Install Blender 4.2 LTS
         shell: bash
         run: |
@@ -42,8 +42,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p assets/characters
-          cp build/character/linyan_v1.glb assets/characters/
-          cp build/character/linyan_v1_preview.png assets/characters/
+          cp build/character/linyan_v2.glb assets/characters/
+          cp build/character/linyan_v2_preview.png assets/characters/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/characters/linyan_v2.glb assets/characters/linyan_v2_preview.png
@@ -54,7 +54,7 @@ jobs:
         with:
           name: Lin-Yan-3D-Model-v2
           path: |
-            build/character/linyan_v1.glb
-            build/character/linyan_v1_preview.png
+            build/character/linyan_v2.glb
+            build/character/linyan_v2_preview.png
           if-no-files-found: error
           retention-days: 30
