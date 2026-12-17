@@ -6,6 +6,7 @@ on:
     paths:
       - "export_presets.cfg"
       - ".github/workflows/ios-unsigned.yml"
+      - "README.md"
       - "project.godot"
       - "scenes/**"
       - "scripts/**"
@@ -16,7 +17,7 @@ permissions:
 
 concurrency:
   group: ios-unsigned
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
