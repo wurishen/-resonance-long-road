@@ -96,15 +96,15 @@ def panel(name,coords,ma,thick=.012):
 # Shoes: shaped low-profile sneakers, not cubes
 for s,side in [(-1,"L"),(1,"R")]:
     cx=s*.135
-    loft("Shoe sole "+side,[(.045,.125,.23,.20,-.055),(.075,.13,.24,.20,-.055)],sole,20)
+    sole_ob=loft("Shoe sole "+side,[(.045,.125,.23,.20,-.055),(.075,.13,.24,.20,-.055)],sole,20); sole_ob.location.x=cx
     # shoe upper elongated toward front
-    loft("Sneaker upper "+side,[(.075,.105,.20,.16,-.065),(.12,.11,.19,.16,-.055),(.19,.085,.12,.12,-.005)],shoe,20)
+    upper_ob=loft("Sneaker upper "+side,[(.075,.105,.20,.16,-.065),(.12,.11,.19,.16,-.055),(.19,.085,.12,.12,-.005)],shoe,20); upper_ob.location.x=cx
     tube("Sneaker lace "+side,[(cx-.045,-.205,.15),(cx,-.213,.155),(cx+.045,-.205,.15)],[.008,.008,.008],stitch,8)
 
 # Pants: tailored tapered leg lofts with slight knee and ankle shaping
 for s,side in [(-1,"L"),(1,"R")]:
     x=s*.14
-    loft("Trouser leg "+side,[(.18,.105,.105,.12,0),(.38,.12,.12,.13,0),(.57,.13,.135,.14,0),(.78,.15,.15,.15,0),(.94,.17,.16,.16,0),(1.02,.17,.16,.16,0)],pants,20)
+    leg_ob=loft("Trouser leg "+side,[(.18,.105,.105,.12,0),(.38,.12,.12,.13,0),(.57,.13,.135,.14,0),(.78,.15,.15,.15,0),(.94,.17,.16,.16,0),(1.02,.17,.16,.16,0)],pants,20); leg_ob.location.x=x
     # seam and pressed crease on front
     tube("Trouser crease "+side,[(x,-.132,.24),(x,-.145,.48),(x,-.15,.75),(x,-.16,.91)],[.004]*4,stitch,6)
 
@@ -129,7 +129,7 @@ tube("Pocket welt",[(.105,-.188,1.40),(.18,-.175,1.40)],[.006,.006],stitch,8)
 for s,side in [(-1,"L"),(1,"R")]:
     tube("Blazer sleeve "+side,[(s*.255,0,1.51),(s*.32,-.005,1.38),(s*.375,-.018,1.20),(s*.405,-.035,1.02)],[.125,.115,.092,.075],jacket,20)
     tube("Cuff piping "+side,[(s*.405,-.035,1.02),(s*.405,-.035,1.00)],[.077,.077],stitch,16)
-    loft("Hand "+side,[(.84,.045,.05,.05,-.02),(.91,.052,.055,.055,-.02)],skin,16)
+    tube("Hand "+side,[(s*.405,-.02,.94),(s*.42,-.035,.90),(s*.425,-.045,.86)],[.045,.052,.038],skin,14)
     # fingers subtle separated tapered forms
     for i in range(4):
         xx=s*.405+(i-1.5)*.018
