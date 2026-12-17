@@ -3,6 +3,7 @@ extends Node3D
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 
 var player: CharacterBody3D
+var camera_pivot: Node3D
 var anomaly_active := false
 var status_label: Label
 var prompt_label: Label
@@ -114,6 +115,7 @@ func _build_player() -> void:
     var camera_pivot := Node3D.new()
     camera_pivot.name = "CameraPivot"
     camera_pivot.position.y = 1.45
+    self.camera_pivot = camera_pivot
     player.add_child(camera_pivot)
     var spring := SpringArm3D.new()
     spring.spring_length = 6.0
@@ -151,6 +153,17 @@ func _build_ui() -> void:
     _add_hold_button(root, "←", Vector2(34, -160), "move_left")
     _add_hold_button(root, "→", Vector2(190, -160), "move_right")
 
+    # Upper-right touch area rotates the third-person camera without covering action buttons.
+    var camera_area := Control.new()
+    camera_area.name = "CameraDragArea"
+    camera_area.anchor_left = 0.46
+    camera_area.anchor_right = 1.0
+    camera_area.anchor_top = 0.0
+    camera_area.anchor_bottom = 0.70
+    camera_area.mouse_filter = Control.MOUSE_FILTER_STOP
+    camera_area.gui_input.connect(_on_camera_area_input)
+    root.add_child(camera_area)
+
     var investigate := Button.new()
     investigate.text = "调查"
     investigate.size = Vector2(150, 76)
@@ -179,6 +192,16 @@ func _add_hold_button(parent: Control, caption: String, offset: Vector2, action:
     button.button_down.connect(func(): Input.action_press(action))
     button.button_up.connect(func(): Input.action_release(action))
     parent.add_child(button)
+
+func _on_camera_area_input(event: InputEvent) -> void:
+    if camera_pivot == null:
+        return
+    if event is InputEventScreenDrag:
+        camera_pivot.rotation.y -= event.relative.x * 0.005
+        camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - event.relative.y * 0.003, deg_to_rad(-35.0), deg_to_rad(12.0))
+    elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+        camera_pivot.rotation.y -= event.relative.x * 0.005
+        camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - event.relative.y * 0.003, deg_to_rad(-35.0), deg_to_rad(12.0))
 
 func _process(delta: float) -> void:
     var t := Time.get_ticks_msec() / 1000.0
