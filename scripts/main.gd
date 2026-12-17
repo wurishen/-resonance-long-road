@@ -8,6 +8,10 @@ var anomaly_active := false
 var status_label: Label
 var prompt_label: Label
 var anomaly_objects: Array[MeshInstance3D] = []
+var clue_records: Array[Dictionary] = []
+var clue_markers: Array[MeshInstance3D] = []
+var found_clues: Dictionary = {}
+var clue_count_label: Label
 var ui_layer: CanvasLayer
 
 func _ready() -> void:
@@ -147,6 +151,13 @@ func _build_ui() -> void:
     prompt_label.add_theme_color_override("font_color", Color(0.78, 0.91, 1.0))
     root.add_child(prompt_label)
 
+    clue_count_label = Label.new()
+    clue_count_label.position = Vector2(28, 132)
+    clue_count_label.text = "残响记录：0 / 3"
+    clue_count_label.add_theme_font_size_override("font_size", 20)
+    clue_count_label.add_theme_color_override("font_color", Color(0.72, 0.9, 1.0))
+    root.add_child(clue_count_label)
+
     _add_hold_button(root, "↑", Vector2(112, -230), "move_forward")
     _add_hold_button(root, "↓", Vector2(112, -92), "move_back")
     _add_hold_button(root, "←", Vector2(34, -160), "move_left")
@@ -265,7 +276,7 @@ func _try_interact() -> void:
     var clue: Dictionary = clue_records[nearest_index]
     var clue_id := str(clue["id"])
     found_clues[clue_id] = true
-    var total := found_clues.size()
+    var total: int = found_clues.size()
     clue_count_label.text = "残响记录：%d / %d" % [total, clue_records.size()]
     _set_status("调查记录 %02d · %s" % [total, str(clue["title"])])
     _set_prompt(str(clue["detail"]))
