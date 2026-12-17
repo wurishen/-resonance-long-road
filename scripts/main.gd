@@ -218,6 +218,15 @@ func _process(delta: float) -> void:
         else:
             item.visible = false
 
+    for i in range(clue_markers.size()):
+        var marker := clue_markers[i]
+        if marker == null:
+            continue
+        marker.visible = anomaly_active and not found_clues.has(str(clue_records[i]["id"]))
+        if marker.visible:
+            marker.position.y = float(clue_records[i]["position"].y) + sin(t * 1.6 + i) * 0.12
+            marker.rotate_y(delta * 0.7)
+
     if Input.is_action_just_pressed("interact"):
         _try_interact()
 
@@ -232,16 +241,39 @@ func _toggle_anomaly() -> void:
 func _try_interact() -> void:
     if player == null:
         return
-    var target := Vector3(3.2, 0, -3.5)
-    var distance := Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(target.x, target.z))
-    if distance <= 5.0:
-        if not anomaly_active:
-            _set_prompt("你察觉到空气有些异样。先开启「感知」。")
-            return
-        _set_status("调查完成 · 残响记录 01")
-        _set_prompt("林砚发现：这里残留着一段不属于今天的放学铃声……")
-    else:
-        _set_prompt("附近没有值得调查的异常。继续探索校园。")
+    var nearest_index := -1
+    var nearest_distance := 999999.0
+    for i in range(clue_records.size()):
+        var clue_id := str(clue_records[i]["id"])
+        if found_clues.has(clue_id):
+            continue
+        var clue_position: Vector3 = clue_records[i]["position"]
+        var distance := Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(clue_position.x, clue_position.z))
+        if distance < nearest_distance:
+            nearest_distance = distance
+            nearest_index = i
+
+    if nearest_index < 0:
+        _set_prompt("这附近暂时没有新的线索。")
+        return
+    if nearest_distance > 5.0:
+        _set_prompt("靠近蓝色残响标记后再调查。")
+        return
+    if not anomaly_active:
+        _set_prompt("你只能隐约察觉到异样。先开启「感知」再观察。")
+        return
+
+    var clue: Dictionary = clue_records[nearest_index]
+    var clue_id := str(clue["id"])
+    found_clues[clue_id] = true
+    var total := found_clues.size()
+    clue_count_label.text = "残响记录：%d / %d" % [total, clue_records.size()]
+    _set_status("调查记录 %02d · %s" % [total, str(clue["title"])])
+    _set_prompt(str(clue["detail"]))
+
+    if total == clue_records.size():
+        _set_status("阶段完成 · 三段残响已相互印证")
+        _set_prompt("三段片段指向同一处旧日异常。林砚仍无法触碰它，只能把看到的一切记下来。远处的窗边，似乎有一道白色身影一闪而过……")
 
 func _set_status(value: String) -> void:
     if status_label:
