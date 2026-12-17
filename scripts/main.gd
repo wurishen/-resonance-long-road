@@ -74,6 +74,22 @@ func _build_world() -> void:
         shard.visible = false
         anomaly_objects.append(shard)
 
+    _build_clues()
+
+func _build_clues() -> void:
+    # Three separate observations form the first investigation chain.
+    var entries := [
+        {"id": "bell", "title": "错位的放学铃", "detail": "铃声从教学楼另一侧传来，但那里没有广播喇叭。", "position": Vector3(-8.0, 1.0, 1.0)},
+        {"id": "desk", "title": "课桌上的旧划痕", "detail": "几道划痕与周围桌椅的摆放方向不一致，像是另一段空间留下的重影。", "position": Vector3(10.0, 1.0, -7.0)},
+        {"id": "shadow", "title": "窗边的人影残帧", "detail": "窗玻璃里短暂映出一个人影，转头时却只剩空荡荡的走廊。", "position": Vector3(2.0, 1.0, -16.0)}
+    ]
+    for entry in entries:
+        clue_records.append(entry)
+        var marker := _make_sphere("调查线索_" + str(entry["id"]), entry["position"], 0.34, Color(0.45, 0.88, 1.0))
+        marker.material_override.emission_enabled = true
+        marker.material_override.emission = Color(0.2, 0.72, 1.0)
+        marker.material_override.emission_energy_multiplier = 1.8
+        clue_markers.append(marker)
 func _build_player() -> void:
     player = CharacterBody3D.new()
     player.name = "林砚"
