@@ -51,6 +51,9 @@ jobs:
           Godot_v4.4.1-stable_linux.x86_64 --headless --path . --export-release Web build/web/index.html
           test -s build/web/index.html
 
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
