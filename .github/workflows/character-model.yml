@@ -18,6 +18,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: true
+      - name: Install headless graphics libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libgles2 libx11-6 libxxf86vm1 libxfixes3 libxi6 libxrender1 libxkbcommon0
+
       - name: Install Blender 4.2 LTS
         shell: bash
         run: |
