@@ -104,7 +104,7 @@ target=Vector((0,0,1.12)); cam.rotation_euler=(target- cam.location).to_track_qu
 def area(name,loc,power,size):
     bpy.ops.object.light_add(type="AREA",location=loc); l=bpy.context.object; l.name=name; l.data.energy=power; l.data.shape="DISK"; l.data.size=size; l.rotation_euler=(Vector((0,0,1.1))-l.location).to_track_quat("-Z","Y").to_euler()
 area("Key softbox",( -3,-4,5),520,4); area("Fill",(4,-2,3),300,3); area("Rim",(1,3,4),650,3)
-scene=bpy.context.scene; scene.render.engine="BLENDER_EEVEE"; scene.eevee.taa_render_samples=64
+scene=bpy.context.scene; scene.render.engine="BLENDER_WORKBENCH"; scene.display.shading.light="STUDIO"; scene.display.shading.color_type="MATERIAL"; scene.display.shading.show_shadows=True; scene.display.shading.show_cavity=True
 scene.render.resolution_x=900; scene.render.resolution_y=1100; scene.render.resolution_percentage=100
 scene.render.image_settings.file_format="PNG"; scene.render.film_transparent=False
 scene.world.color=(.12,.12,.12)
