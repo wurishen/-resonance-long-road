@@ -105,28 +105,11 @@ func _build_player() -> void:
     player_collision.position.y = 0.9
     player.add_child(player_collision)
 
-    var body := MeshInstance3D.new()
-    var capsule := CapsuleMesh.new()
-    capsule.radius = 0.42
-    capsule.height = 1.8
-    body.mesh = capsule
-    body.position.y = 0.9
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = Color(0.18, 0.24, 0.34)
-    mat.roughness = 0.82
-    body.material_override = mat
-    player.add_child(body)
-
-    var head := MeshInstance3D.new()
-    var head_mesh := SphereMesh.new()
-    head_mesh.radius = 0.31
-    head_mesh.height = 0.62
-    head.mesh = head_mesh
-    head.position.y = 1.92
-    var head_mat := StandardMaterial3D.new()
-    head_mat.albedo_color = Color(0.91, 0.77, 0.67)
-    head.material_override = head_mat
-    player.add_child(head)
+    # Temporary articulated visual blockout; collision remains independent of the render model.
+    var character_visual := Node3D.new()
+    character_visual.name = "LinYanVisualBlockout"
+    character_visual.set_script(preload("res://scripts/characters/linyan_visual_blockout.gd"))
+    player.add_child(character_visual)
 
     var camera_pivot := Node3D.new()
     camera_pivot.name = "CameraPivot"
