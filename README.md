@@ -30,3 +30,8 @@
 - [ ] M2：替换主角占位体，建立二次元角色资源管线
 - [ ] M3：完善触屏移动、镜头控制、交互反馈
 - [ ] M4：第一章校园灵异事件垂直切片
+
+
+## iOS unsigned test build
+
+The repository includes a macOS GitHub Actions workflow that exports an arm64 iOS app without Apple code signing and packages it as `Resonance-unsigned.ipa` for testing with a compatible signing utility. The IPA is a development prototype, not an App Store release.
