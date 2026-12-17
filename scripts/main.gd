@@ -79,6 +79,15 @@ func _build_player() -> void:
     player.position = Vector3(0, 0.1, 12)
     player.set_script(PLAYER_SCRIPT)
 
+    # A CharacterBody3D needs a collision shape; without this the player falls through the floor.
+    var player_collision := CollisionShape3D.new()
+    var player_capsule := CapsuleShape3D.new()
+    player_capsule.radius = 0.42
+    player_capsule.height = 1.8
+    player_collision.shape = player_capsule
+    player_collision.position.y = 0.9
+    player.add_child(player_collision)
+
     var body := MeshInstance3D.new()
     var capsule := CapsuleMesh.new()
     capsule.radius = 0.42
